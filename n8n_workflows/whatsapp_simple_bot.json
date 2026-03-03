@@ -1,0 +1,579 @@
+{
+  "name": "whatsapp_simple_bot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=el mensaje fue enviado por: {{ $('Edit Fields').item.json.sender_name }}. Responde únicamente en español.\nMáximo dos frases por respuesta.\nSé directo y conciso; elimina cualquier relleno o explicación extra."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -208,
+        -96
+      ],
+      "id": "8904a1ff-55b0-4905-9d0b-a1904755a750",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        96
+      ],
+      "id": "e0bd29d0-4407-42ca-98df-eb27eebba94c",
+      "name": "Groq Chat Model1",
+      "alwaysOutputData": true,
+      "notesInFlow": false,
+      "credentials": {
+        "groqApi": {
+          "id": "2i91cWTjenWNPg6X",
+          "name": "Groq account"
+        }
+      },
+      "notes": "send regardt to everyone iin the world"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        240
+      ],
+      "id": "0fba7eee-9b41-49ee-898d-c0c389e25103",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "me",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        112
+      ],
+      "id": "5f173a6f-8085-499a-9e42-161a2a7eb0df",
+      "name": "Webhook",
+      "webhookId": "8e4f490b-2851-409a-a9b1-77f99e688350",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9846b9dd-8451-475f-a8a0-d805c600d1fb",
+              "name": "sender",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "56319901-2239-4e45-8ac7-ef24036fa8ad",
+              "name": "message",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "9170281e-cc0c-49eb-be7a-204fb1f59fab",
+              "name": "sender_name",
+              "value": "={{ $json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "6f670fbd-e2a9-4bef-824e-ee05e0f277c8",
+              "name": "fromMe",
+              "value": "={{ $json.body.data.key.fromMe }}",
+              "type": "boolean"
+            },
+            {
+              "id": "0d8ee7d7-37a7-4a08-95ae-558771bbde6c",
+              "name": "serverUrl",
+              "value": "={{ $json.body.server_url }}",
+              "type": "string"
+            },
+            {
+              "id": "0ddb484e-046e-41ac-8ce6-4425e3974cca",
+              "name": "apikey",
+              "value": "={{ $json.body.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "1e220d18-1ba2-4c01-98e1-c67c6f01f7ff",
+              "name": "sessionId",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -768,
+        -80
+      ],
+      "id": "d87e5c43-3cb7-4711-b55a-ea7373809775",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8080/message/sendText/{{ $('Webhook').item.json.body.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Edit Fields').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').item.json.sender }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{1200}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "69ced7ce-83a2-4105-9c09-06cc60ff0f79",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "64f6fb2f-353d-4dca-8581-0bc267db8eab",
+              "leftValue": "={{ $json.access }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e3c4287e-63e3-43ca-94f5-0c94a5972ebf",
+              "leftValue": "={{ $json.activeAgent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b5374e10-71e6-46ff-a18f-52488b823275",
+              "leftValue": "={{ $json.fromMe }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -448,
+        -80
+      ],
+      "id": "e601eab5-8526-4fdf-8ea0-65341f68965e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "209757c5-029c-4f19-a7ff-7e3829c922fb",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4e382d16-1dae-41c7-8c78-37551b78f59c",
+              "leftValue": "={{ $json.execution.lastNodeExecuted }}",
+              "rightValue": "Node With Error",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "30547299-eb8e-4159-8cd6-0dd4de81950d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('If').item.json.message }}",
+        "options": {
+          "systemMessage": "=el mensaje fue enviado por: {{ $('Edit Fields').item.json.sender_name }}. Responde únicamente en español.\nMáximo dos frases por respuesta.\nSé directo y conciso; elimina cualquier relleno o explicación extra."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        48
+      ],
+      "id": "cad92311-926b-476b-81c5-c4dffe09a6ce",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "liquid/lfm-2-24b-a2b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        240
+      ],
+      "id": "c28d2d66-9b01-411d-bd44-0c3dd7e1580b",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "AlHWYT9tgdEccPcm",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const globalData = $getWorkflowStaticData('global');\nconst command = $input.first().json.message\nif(command===\"activate\" && $input.first().json.fromMe){\n  globalData.activeAgent = true\n}\nif(command===\"deactivate\" && $input.first().json.fromMe){\n  globalData.activeAgent = false\n}\nconst item = $input.first();\nconst activeAgent = $getWorkflowStaticData('global').activeAgent;\nconst allowedUsers = $env.ALLOWED_USERS.split(',')\n\nitem.json.activeAgent = activeAgent;\nitem.json.access = allowedUsers.includes($input.first().json.sender_name);\nreturn [item];\n// return $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        -80
+      ],
+      "id": "8c253653-e34d-4009-aef3-835009e09fb7",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "accept": "application/json, text/plain, */*",
+            "content-type": "application/json",
+            "user-agent": "axios/1.13.2",
+            "content-length": "1276",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "host": "host.docker.internal:5678",
+            "connection": "keep-alive"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "bote2",
+            "data": {
+              "key": {
+                "remoteJid": "5493412428536@s.whatsapp.net",
+                "remoteJidAlt": "5493412428536@s.whatsapp.net",
+                "fromMe": false,
+                "id": "AC2B2495145D164FFAE4E161BFA4A976",
+                "participant": "",
+                "addressingMode": "lid"
+              },
+              "pushName": "RICARDO FELIPE CHAPARRO Q",
+              "status": "DELIVERY_ACK",
+              "message": {
+                "conversation": "Bien vos",
+                "messageContextInfo": {
+                  "threadId": [],
+                  "deviceListMetadata": {
+                    "senderKeyIndexes": [],
+                    "recipientKeyIndexes": [],
+                    "recipientKeyHash": {
+                      "0": 137,
+                      "1": 59,
+                      "2": 68,
+                      "3": 3,
+                      "4": 21,
+                      "5": 73,
+                      "6": 246,
+                      "7": 64,
+                      "8": 116,
+                      "9": 135
+                    },
+                    "recipientTimestamp": {
+                      "low": 1772207742,
+                      "high": 0,
+                      "unsigned": true
+                    }
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": {
+                    "0": 75,
+                    "1": 218,
+                    "2": 232,
+                    "3": 179,
+                    "4": 79,
+                    "5": 91,
+                    "6": 61,
+                    "7": 100,
+                    "8": 107,
+                    "9": 81,
+                    "10": 170,
+                    "11": 124,
+                    "12": 22,
+                    "13": 47,
+                    "14": 152,
+                    "15": 173,
+                    "16": 18,
+                    "17": 77,
+                    "18": 138,
+                    "19": 6,
+                    "20": 188,
+                    "21": 170,
+                    "22": 61,
+                    "23": 100,
+                    "24": 106,
+                    "25": 59,
+                    "26": 252,
+                    "27": 5,
+                    "28": 100,
+                    "29": 178,
+                    "30": 84,
+                    "31": 93
+                  }
+                }
+              },
+              "messageType": "conversation",
+              "messageTimestamp": 1772469717,
+              "instanceId": "69fb0911-4220-4049-8db9-268153f64208",
+              "source": "android"
+            },
+            "destination": "http://host.docker.internal:5678/webhook/me",
+            "date_time": "2026-03-02T13:41:52.941Z",
+            "sender": "5493412289572@s.whatsapp.net",
+            "server_url": "http://localhost:8080",
+            "apikey": "F81379E53C33-48DD-8A75-A83F4331A447"
+          },
+          "webhookUrl": "http://localhost:5678/webhook/me",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1e03e8d5-2528-48da-9f2e-df7afe60c68c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46bf4fe4137bd13bf806f35aaea463d6afb989f9fdb087a09508489f7f53ddf2"
+  },
+  "id": "5xjXDuYXDOVxUear",
+  "tags": []
+}

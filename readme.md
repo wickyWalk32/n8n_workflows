@@ -4,31 +4,25 @@
 
 Cargar en archivo `.env` en `ALLOWED_USERS` los contactos de WhatsApp a los que quieras permitir uso del bot.  
 Los contactos se cargan por **nombre de usuario** que tienen en su cuenta de WhatsApp, no por nombre de contacto.  
+```
 
 **Ejemplo:**  
-```
 
 ALLOWED_USERS=Juan Carlos, Jose Dominguez, Manuela Manuelita
 
-```
 
-Para activar, debe enviarse en uno de los chats de `ALLOWED_USERS` el mensaje:  
-
-```
+ - Para activar, debe enviarse en uno de los chats de `ALLOWED_USERS` el mensaje:  
 
 activate
 
-```
+	Luego comenzará a responder mensajes **NO propios**.  
 
-Luego comenzará a responder mensajes **NO propios**.  
+ - Para desactivar, enviar:  
 
-Para desactivar, enviar:  
-
-```
 
 deactivate
 
-````
+```
 
 Por lo demás, revisar `.env_example`.
 
