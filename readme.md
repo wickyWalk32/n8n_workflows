@@ -1,10 +1,9 @@
 
-```markdown
 # Pre-requisitos
 
 Cargar en archivo `.env` en `ALLOWED_USERS` los contactos de WhatsApp a los que quieras permitir uso del bot.  
 Los contactos se cargan por **nombre de usuario** que tienen en su cuenta de WhatsApp, no por nombre de contacto.  
-```
+
 
 **Ejemplo:**  
 
@@ -19,14 +18,11 @@ activate
 
  - Para desactivar, enviar:  
 
-
 deactivate
 
-```
 
 Por lo demás, revisar `.env_example`.
 
----
 
 # Inicializar Workflow
 
@@ -50,8 +46,3 @@ Luego ir a nuevo workflow y arriba a la derecha --> opciones(...) --> import fro
 
 
 
-
-
-
-
-"# n8n_workflows" 
